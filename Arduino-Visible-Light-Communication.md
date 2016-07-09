@@ -1,5 +1,5 @@
 
-**The code for the emitter and receiver can be found at [https://github.com/jpiat/arduino](https://github.com/jpiat/arduino). **
+**Original code for the emitter and receiver can be found at [https://github.com/jpiat/arduino](https://github.com/jpiat/arduino). **
 
 Visible Light Communication (VLC) is a way to transfer data using visible light. There are multiple application such as
 * Data streaming :  Use your ceiling lights to stream music/video to your devices
@@ -13,24 +13,25 @@ This example uses VLC basic principles to create a low performance simplex commu
 
 #Using the demo
 
-On the emitter side, you'll need a LED connected in series with the 120ohm current limiting resistor between digital output 2 of the arduino and GND.
-On the receiver side you'll need to have a a LED with the anode connected to Analog input 3 of the arduino and cathode connected to GND. You'll need to put the 1Mohm resistor in parallel with the diode.
+On the emitter side, you'll need a LED connected in series with the 120ohm current limiting resistor between digital output 13 of the arduino and GND.
 
-Load the receiver code on the receiving arduino and emitter code on the emitter arduino. In default mode the emitter will emit "Hello World N " with N counting. To see the received character, opens an arduino terminal for the receiver at 115200bauds and try to align the emitter and receiver. Once aligned you should see the aforementioned sentence in the console.
+On the receiver side you'll need to have a a LED with the anode connected to Analog input 0 of the arduino and cathode connected to GND. You'll need to put the 1Mohm resistor in parallel with the diode.
+
+Load the receiver code on the receiving arduino and emitter code on the emitter arduino. In default mode the emitter will emit "Hello World N" with N counting from 0 to 9. To see the received character, open an arduino terminal for the receiver at 115200bauds and try to align the emitter and receiver. Once aligned you should see the aforementioned sentence in the console.
 
 The emitter can also be configured to output chars received on its serial port by uncommenting the line :
 
 //#define TRANSMIT_SERIAL
 
-In this mode, the transmitter will send the character sent through the serial port in packet of 32 bytes or whenever it encounter the character '\n'.
+In this mode, the transmitter will send the character sent through the serial port in packet of 32 bytes or whenever it encounter the character '\n'. (Pay attention to setting the console to 'Newline')
 
 # Demo underlying concepts
 
 ## Emitter side
 
-In VLC its not possible to just serialize the data to transfer and use each serial bit to drive a light source. Doing so would result in a variation of the light source that can be seen with the naked eye and even with fast transmitting speed (and perceived light intensity would depend on the data). A simple way to encode the data bits that does not affect the perceived lighting is Manchester encoding of the bits. In Manchester encoding a bit is not represented as a steady state of the signal but as a variation. For example a bit with value one will be encoded by the signal going from the low state to the high state and a zero will be encoded by the signal going from the high state to the low state. For a light source this mean that the light quantity averaged over a period of time will no vary over time (for a light source blinking faster than 25Hz, the eye acts as a low-pass filter that average the light quantity).
+In VLC its not possible to just serialize the data to transfer and use each serial bit to drive a light source. Doing so would result in a variation of the light source that can be seen with the naked eye and even with fast transmitting speed (and perceived light intensity would depend on the data). A simple way to encode the data bits that does not affect the perceived lighting is Manchester encoding of the bits. In Manchester encoding a bit is not represented as a steady state of the signal but as a variation. For example a bit with value one will be encoded by the signal going from the low state to the high state (01) and a zero will be encoded by the signal going from the high state to the low state (10). For a light source this means that the light quantity averaged over a period of time will no vary over time (for a light source blinking faster than 25Hz, the eye acts as a low-pass filter that average the light quantity).
 
-In this demo the data to send is a just serialized (with a start and a stop bit) and Manchester encoded to drive the LED. As a consequence the LED appears to be ON all the time for the user. The data is sent with a symbol rate of 1200baud which correspond to a bit rate of 600 bit/s. Depending on the led quality and ambient light, the baudrate could be increased (don't expect gigabits).
+In this demo the data to send is a just serialized (with a start and a stop bit) and Manchester encoded to drive the LED. As a consequence the LED appears to be ON all the time for the user. The data is sent with a symbol rate of 1200baud which corresponds to a bit rate of 600 bit/s. Depending on the led quality and ambient light, the baudrate could be increased (don't expect gigabits).
 
 ## Receiver side
 
@@ -76,3 +77,15 @@ _Image of the emitter pro mini driving a modified RGB 1 watt led bulb
 * Test higher bit-rate (could work depending on the LED and if a amplifier circuit is used on the LED)
 * Use the three channel of a RGB LED to encode data (can achieve 3x the bandwidth)
 * Current Manchester encoding/decoding limits the duty cycle of the signal to 50%. Improving encoding/decoding scheme would allow to also set the lighting brightness.
+
+# My improvements
+## Done
+* Add a parity bit to the sent code (each frame)
+
+## Planned
+* Check parity on the receiver side
+* Connect to a LED strip, test distance etc.
+* Higher bitrate.
+
+### Far future
+* Two-way cummunication, ACK, NACK according to parity check
